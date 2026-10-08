@@ -12,7 +12,7 @@ CREATE TABLE usuarios (
     email VARCHAR(150) NOT NULL UNIQUE,
     password VARCHAR(255) NOT NULL,
     rol ENUM('admin', 'cliente') NOT NULL DEFAULT 'cliente',
-    creatad_at TIMESTAMP DEFAULT CURRENT_TIMESTAMO
+    creatad_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE TABLE equipos (

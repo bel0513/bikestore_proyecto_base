@@ -25,11 +25,17 @@ export default function TeamForm({ editing, onSubmit, onCancel }) {
     }
 
     function changeImagen(event) {
-        const file = event.target.file?.[0];
-        if (!file) return;
-
+        const file = event.target.files?.[0] || null;
         setImageFile(file);
-        setPreview(URL.createObjectURL(file));
+
+        setPreview((currentPreview) => {
+            if (currentPreview?.startsWith('blob:')) {
+                URL.revokeObjectURL(currentPreview);
+            }
+
+            return file ? URL.createObjectURL(file) : (editing ? urlImagen(editing.imagen) : null);
+        });
+
     }
 
     function submit(event) {
@@ -51,7 +57,7 @@ export default function TeamForm({ editing, onSubmit, onCancel }) {
 
             <label className="image-upload-field">
                 <span><ImagePlus size={16} /> Imagen del equipo</span>
-                <input ref={fileInputRef} type="file" accept="image/jpeg,image/ng,image/webp" onChange={changeImagen} />
+                <input ref={fileInputRef} type="file" accept="image/jpeg,image/png,image/webp" onChange={changeImagen} />
             </label>
 
             {preview && (
