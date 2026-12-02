@@ -1,26 +1,38 @@
-import { Link } from 'react-router-dom';
-import { LayoutGrid, LogOut } from 'lucide-react';
+import { useState } from 'react';
+import { Menu, ShoppingBag, UserRound, X } from 'lucide-react';
+import { Link, NavLink } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
+import { useCart } from '../context/CartContext';
+
+const links = [
+  { to: '/', label: 'Inicio', end: true },
+  { to: '/bicicletas', label: 'Bicicletas' },
+  { to: '/accesorios', label: 'Accesorios' },
+  { to: '/mantenimiento', label: 'Mantenimiento' },
+  { to: '/nosotros', label: 'Nosotros' },
+  { to: '/contacto', label: 'Contacto' }
+];
 
 export default function Navbar() {
-    const { user, logout } = useAuth();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const { user, isAdmin, logout } = useAuth();
+  const { itemCount } = useCart();
+  function closeMenu() { setMenuOpen(false); }
 
-    return (
-        <nav className="navbar">
-            <Link to="/equipos" className="brand">
-                <LayoutGrid size={22} />
-                LAB CRUD
-            </Link>
-
-            <div className="nav-right">
-                <span>
-                    {user?.nombre} . <strong>{user?.rol}</strong>
-                </span>
-                <button className="secondary" onClick={logout}>
-                    <LogOut size={16} />
-                    Cerrar sesion
-                </button>
-            </div>
+  return (
+    <header className="site-header">
+      <div className="main-nav page-width">
+        <button type="button" className="mobile-menu-button icon-button" onClick={() => setMenuOpen((open) => !open)} aria-label={menuOpen ? 'Cerrar menú' : 'Abrir menú'} aria-expanded={menuOpen} aria-controls="primary-navigation">{menuOpen ? <X size={21} /> : <Menu size={21} />}</button>
+        <Link to="/" className="brand" onClick={closeMenu} aria-label="BikeGo, rueda a tu manera"><img className="brand-image" src="/images/bikego-logo.png" alt="BikeGo" /></Link>
+        <nav id="primary-navigation" className={`category-nav ${menuOpen ? 'open' : ''}`} aria-label="Navegación principal">
+          {links.map(({ to, label, end }) => <NavLink key={to} to={to} end={end} onClick={closeMenu}>{label}</NavLink>)}
         </nav>
-    );
+        <div className="nav-actions">
+          {user ? <Link className="nav-user" to={isAdmin ? '/admin/articulos' : '/mis-pedidos'} title={user.nombre_completo || user.nombre} onClick={closeMenu}><UserRound size={19} /><span>{isAdmin ? 'Administrar' : 'Mi cuenta'}</span></Link> : <Link className="nav-user" to="/login" onClick={closeMenu}><UserRound size={19} /><span>Ingresar</span></Link>}
+          {user && <button className="nav-logout" onClick={() => { closeMenu(); logout(); }}>Salir</button>}
+          <Link to="/carrito" className="cart-link" aria-label={`Carrito, ${itemCount} productos`} onClick={closeMenu}><ShoppingBag size={20} /><span>Carrito</span><b>{itemCount}</b></Link>
+        </div>
+      </div>
+    </header>
+  );
 }
