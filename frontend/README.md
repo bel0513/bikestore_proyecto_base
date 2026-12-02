@@ -1,50 +1,32 @@
-# LAB CRUD - frontend
+# BikeGo — frontend
 
-React + Vite para consumir el backend del laboratorio.
+Tienda web en React + Vite para la API `bike_store`.
 
-## Requisitos
+## Requisitos y configuración
 
-- Node.js 20+
-- Backend ejecutandose en `http://localhost:3000`
-- Base de datos `lab_crud`
+- Node.js 20.19 o posterior de la serie 20, o 22.12 o posterior. Compruébalo con `node -v`; Vite 7 no admite versiones anteriores de Node 20 o 22.
+- Backend ejecutándose en `http://localhost:3000` y base preparada con las migraciones indicadas en [`../README.md`](../README.md). Para actualizar, usa solo esas migraciones aditivas; no ejecutes el esquema de referencia destructivo.
+- La URL predeterminada es `http://localhost:3000/api`. Para cambiarla, crea `.env.local` con `VITE_API_URL=http://localhost:3000/api`.
 
-## Instalar
+## Ejecutar
 
 ```bash
 npm install
-```
-
-## Ejecutar
-```bash
 npm run dev
 ```
 
-Frontend: `http://localhost:5173`
+Abre `http://localhost:5173`. Para compilar para producción: `npm run build`.
 
-## Usuarios de prueba
+## Si no aparece la tienda
 
-Admin:
-- `admin@labcred.local`
-- `Password123!`
+Comprueba `node -v`, ejecuta `npm install` y `npm run dev` dentro de `frontend` y abre la dirección exacta que muestra Vite. Si sigue sin cargar, abre F12 → **Consola**, recarga y copia el primer error rojo completo con el archivo y la línea; incluye también el texto completo de la terminal de Vite desde que lo iniciaste. No incluyas contraseñas ni tokens en las capturas. Si el backend no está disponible la portada debe abrir, pero no podrá mostrar los productos. Si el navegador bloquea el almacenamiento local, sesión y carrito solo se conservarán durante la visita actual.
 
-Cliente:
-- `cliente@labcrud.local`
-- `Password123!`
+## Funciones conectadas
 
-## Responsabilidades
+- Catálogo de cuatro categorías de bicicletas y ocho categorías de accesorios, con búsqueda, filtros y ficha de producto.
+- Selectores de color y talla configurados por producto; el carrito conserva la elección, permite cantidades y elimina cada variante por separado.
+- El panel de administración edita las opciones separadas por comas. El campo `talla` existente se conserva y el filtro también contempla `tallas_disponibles`; el stock continúa siendo global por artículo.
+- Checkout con alternativas Nequi, PSE, Bancolombia, Visa, Mastercard, PayPal, PayPak u otro método en modo **simulado**. No pide número de tarjeta, vencimiento, CVV ni credenciales de cuentas y no integra un procesador real.
+- Registro/login, checkout, historial/detalle de pedidos y administración conectados a la API.
 
-
-- `assets`: estilos y recursos.
-- `components`: componentes reutillizables.
-- `config`: configuracion del frontend.
-- `context`: estado global de autentificación.
-- `hooks`: hooks propios
-- `pages`: pantallas
-- `services`: comunicacion con la API.
-- `utils`: alamcenamiento de sesión.
-
-## Flujo
-
-Login -> AuthContext -> JWT en localStorage -> `api.js` agrega Bearer token -> backend JWT -> autorización por rol.
-
-El botón Eliminar solo aparece para `admin`, pero el backend tambien verifica el rol. Ocultar un boton en React no constituye seguridad.
+El modo de pago solo crea una marca de demostración en el pedido: no cobra dinero ni debe tratarse como confirmación de una transacción real. Configura contraseñas administrativas solo en el servidor.

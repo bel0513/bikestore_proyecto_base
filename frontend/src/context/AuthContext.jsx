@@ -5,32 +5,34 @@ import { clearSession, getToken, getUser, saveSession } from '../utils/storage';
 export const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
-    const [token, setToken] = useState(getToken());
-    const [user, setUser] = useState(getUser());
+  const [token, setToken] = useState(getToken());
+  const [user, setUser] = useState(getUser());
 
-    async function login(credentials) {
-        const result = await loginService(credentials);
-        saveSession(result.token, result.user);
-        setToken(result.token);
-        setUser(result.user);
-    }
+  async function login(credentials) {
+    const result = await loginService(credentials);
+    saveSession(result.token, result.user);
+    setToken(result.token);
+    setUser(result.user);
+    return result.user;
+  }
 
-    function logout() {
-        clearSession();
-        setToken(null)
-        setUser(null);
-    }
+  function logout() {
+    clearSession();
+    setToken(null);
+    setUser(null);
+  }
 
-    const value = useMemo(
-        () => ({
-            token,
-            user,
-            isAuthenticated: Boolean(token),
-            login,
-            logout
-        }),
-        [token, user]
-    );
+  const value = useMemo(
+    () => ({
+      token,
+      user,
+      isAuthenticated: Boolean(token && user),
+      isAdmin: user?.tipo_usuario === 'administrador' || user?.rol === 'admin',
+      login,
+      logout
+    }),
+    [token, user]
+  );
 
-    return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

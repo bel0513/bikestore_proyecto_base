@@ -3,31 +3,31 @@ const pool = require('../config/db');
 const env = require('../config/env');
 
 async function seedAdmin() {
-    const {name, email, password} = env.admin;
+  const { name, email, password } = env.admin;
+  if (!name && !email && !password) {
+    console.log('Administrador inicial omitido: configura ADMIN_NAME, ADMIN_EMAIL y ADMIN_PASSWORD en .env');
+    return;
+  }
+  if (!name || !email || !password) {
+    throw new Error('Para crear el administrador inicial se requieren ADMIN_NAME, ADMIN_EMAIL y ADMIN_PASSWORD');
+  }
 
-    if(!name || !email || !password) {
-        console.log('Seed de admin omitido: ADMIN_NAME/ADMIN_EMAIL/ADMIN_PASSWORD no configurados');
-        return;
-    }
+  const normalizedEmail = String(email).trim().toLowerCase();
+  const [existing] = await pool.execute(
+    'SELECT id_admin FROM administrador WHERE email = ? LIMIT 1',
+    [normalizedEmail]
+  );
+  if (existing.length) {
+    console.log('Administrador inicial omitido: ya existe una cuenta con ese correo');
+    return;
+  }
 
-    const [existing] = await pool.execute(
-        'SELECT id_usuario FROM usuarios WHERE email = ?',
-        [email]
-    );
-
-    if(existing.length) {
-        console.log('Seed de admin omitido: ya existe un usuario con ese email');
-        return;
-    }
-
-    const hash = await bcrypt.hash(password, 10);
-
-    await pool.execute(
-        'INSERT INTO usuarios (nombre, email, password, rol) VALUES (?, ?, ?, 1)',
-        [name, email, hash, 'admin']
-    );
-
-    console.log(`Usuario admin creado: (${email})`);
+  const hash = await bcrypt.hash(password, 12);
+  await pool.execute(
+    'INSERT INTO administrador (nombre, email, hash_contrasena) VALUES (?, ?, ?)',
+    [name.trim(), normalizedEmail, hash]
+  );
+  console.log(`Administrador inicial creado: ${normalizedEmail}`);
 }
 
 module.exports = seedAdmin;
